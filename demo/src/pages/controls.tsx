@@ -14,6 +14,7 @@ import { TabViewDemo } from './tab-view-demo';
 
 import { DataTableDemo } from './data-table-demo';
 import { NumberFileDemo } from './number-file-demo';
+import { PickersDemo } from './pickers-demo';
 
 const {
   Accordion, AccordionHeader, AccordionItem, AccordionPanel, Button, CompoundButton, Divider, DataGrid, DataGridBody, DataGridCell,
@@ -52,6 +53,10 @@ export function ControlsPage() {
   return (
     <div className="grid gap-[var(--fwt-page-inset)]">
       <DashboardPageHeader description="Plain Fluent controls restyled by the WinUI layer." title="Controls" />
+
+      <Group title="Pickers">
+        <PickersDemo />
+      </Group>
 
       <Group title="Buttons">
         <div style={rowStyle}>

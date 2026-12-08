@@ -64,6 +64,12 @@ export function SettingsPage() {
           icon={<LockClosed24Regular />}
         />
         <SettingsCard
+          description="The whole row is the button; a chevron says it opens something."
+          header="Password"
+          icon={<LockClosed24Regular />}
+          onClick={() => toasts.succeed('Opened the password dialog')}
+        />
+        <SettingsCard
           action={<Button size="small">Configure</Button>}
           description="A plain button as the trailing action."
           header="Custom domain"

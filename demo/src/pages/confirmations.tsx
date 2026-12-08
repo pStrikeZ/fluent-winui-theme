@@ -1,6 +1,7 @@
-import { DeleteRegular } from '@fluentui/react-icons';
+import { DeleteRegular, DismissRegular } from '@fluentui/react-icons';
 import {
   ConfirmFlyout,
+  ConfirmFlyoutButton,
   fluentComponents,
   Panel,
   SectionHeader,
@@ -18,7 +19,7 @@ export function ConfirmationsDemo() {
   const toast = useToast();
   return (
     <section className="grid gap-2">
-      <SectionHeader level={2} title="Confirmations and toasts" description="ConfirmFlyout, useConfirm() and useToast()." />
+      <SectionHeader level={2} title="Confirmations and toasts" description="ConfirmFlyout, ConfirmFlyoutButton, useConfirm() and useToast()." />
       <Panel>
         <div style={{ alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           <ConfirmFlyout
@@ -45,6 +46,22 @@ export function ConfirmationsDemo() {
           >
             <Button>Async, rejects</Button>
           </ConfirmFlyout>
+          <ConfirmFlyoutButton
+            actionLabel="Remove"
+            icon={<DismissRegular />}
+            message="Aiko loses access to the group's upstreams."
+            onConfirm={async () => { await wait(600); toast.success('Removed'); return null; }}
+            title="Remove member"
+            triggerLabel="Remove Aiko"
+          />
+          <ConfirmFlyoutButton
+            actionLabel="Delete"
+            icon={<DeleteRegular />}
+            message="The rule is in use elsewhere, so this one reports the reason and stays open."
+            onConfirm={async () => { await wait(600); return 'The rule changed elsewhere; reload and try again.'; }}
+            title="Delete rule"
+            triggerLabel="Delete rule"
+          />
         </div>
         <div style={{ alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           <Button onClick={async () => {

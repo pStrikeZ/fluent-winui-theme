@@ -29,6 +29,7 @@ export * from './components/ui/choice-group';
 export * from './components/ui/code-block';
 export * from './components/ui/confirm-dialog';
 export * from './components/ui/confirm-flyout';
+export * from './components/ui/confirm-flyout-button';
 export * from './components/ui/copy-to-clipboard';
 export * from './components/ui/danger';
 export * from './components/ui/dashboard-page-header';
