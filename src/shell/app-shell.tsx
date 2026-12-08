@@ -7,6 +7,7 @@ import { OutcomeToastProvider } from '../components/ui/outcome-toast';
 import { ScrollArea } from '../components/ui/scroll-area';
 import { fluentComponents } from '../fluent';
 import { prefersReducedMotion } from '../lib/reduced-motion';
+import { readRestoredScrollTop, saveScrollPosition, type WinuiNavigationType } from '../lib/scroll-restoration';
 import { PAGE_ENTER_EASING, PAGE_ENTER_MS, PAGE_ENTER_OFFSET_PX } from '../winui/motion';
 import { pageFrameClassName, usePageFrames } from './page-frames';
 
@@ -16,7 +17,7 @@ const { Button, DrawerBody, OverlayDrawer } = fluentComponents;
 // beside the page, folding at 900px into a header bar whose button opens the
 // pane in a light-dismiss drawer; the page scrolls on its own and changes with
 // the WinUI page transition.
-// https://github.com/Menci/Floway/blob/fee9533cc3ed5cba8028e53e53ca13d2e64d91af/apps/web/src/routes/dashboard.tsx
+// https://github.com/Menci/Floway/blob/22573b2b69c6669c05aa2899408c41cb0cd7f109/apps/web/src/routes/dashboard.tsx
 
 const MAIN_ID = 'fwt-main';
 
@@ -27,6 +28,22 @@ export interface AppShellLabels {
   openNavigation: string;
   /** Accessible name of the navigation drawer. */
   navigation: string;
+}
+
+/**
+ * The history entry the page is showing and how it was reached, for restoring
+ * the page's scroll position on the way back. With react-router:
+ * `{ entryKey: location.key, path: location.pathname, navigationType: useNavigationType(), state: location.state }`.
+ */
+export interface AppShellScrollRestoration {
+  /** Unique per history entry; react-router's `location.key`. */
+  entryKey: string;
+  /** The entry's path, the fallback key when the entry is new to this tab. */
+  path: string;
+  /** A browser Back or Forward is `pop`; a query-string rewrite is `replace` and keeps the scroll as it is. */
+  navigationType: WinuiNavigationType;
+  /** The entry's history state: `backNavigation` (../lib/page-navigation.ts) restores on a push too. */
+  state?: unknown;
 }
 
 export interface AppShellProps {
@@ -45,10 +62,12 @@ export interface AppShellProps {
   pageKey: string;
   /** A workspace page fills the viewport height instead of growing with its content. */
   workspace?: boolean;
+  /** Restores a page's scroll position on Back. Omitted, every page starts at the top. */
+  scrollRestoration?: AppShellScrollRestoration | undefined;
   children: ReactNode;
 }
 
-export function AppShell({ children, labels, narrowHeader, narrowHeaderActions, navigation, pageKey, workspace = false }: AppShellProps) {
+export function AppShell({ children, labels, narrowHeader, narrowHeaderActions, navigation, pageKey, scrollRestoration, workspace = false }: AppShellProps) {
   const [navigationOpen, setNavigationOpen] = useState(false);
   // The entrance is started on the element, not declared in the sheet;
   // ../winui/page-transition.css.ts says why.
@@ -74,14 +93,7 @@ export function AppShell({ children, labels, narrowHeader, narrowHeaderActions, 
 
   // The scroller belongs to the page, not the shell, so a held page keeps its
   // own scroll position while it leaves.
-  const page = <ScrollArea
-    axes="vertical"
-    className="h-full min-h-0"
-    contentClassName={workspace ? 'h-full' : 'min-h-full'}
-    noTabIndex
-  >
-    <div className={`${workspace ? SCROLLPORT_FILL_CLASS : ''} p-[22px_var(--fwt-page-inset)_var(--fwt-page-inset)] max-[680px]:p-4`}>{children}</div>
-  </ScrollArea>;
+  const page = <PageScroller restoration={scrollRestoration} workspace={workspace}>{children}</PageScroller>;
   const frames = usePageFrames(page, pageKey);
 
   return (
@@ -133,4 +145,50 @@ export function AppShell({ children, labels, narrowHeader, narrowHeaderActions, 
       </OverlayDrawer>
     </OutcomeToastProvider>
   );
+}
+
+function PageScroller({ children, restoration, workspace }: { children: ReactNode; restoration: AppShellScrollRestoration | undefined; workspace: boolean }) {
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const entryKey = restoration?.entryKey;
+  const path = restoration?.path;
+  const navigationType = restoration?.navigationType;
+  const state = restoration?.state;
+
+  useLayoutEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport || entryKey === undefined || path === undefined || navigationType === undefined) return;
+    const target = readRestoredScrollTop(navigationType, { key: entryKey, pathname: path, state });
+    const restoreTarget = target !== null && target > 0 ? target : null;
+    let restoring = restoreTarget !== null;
+    if (restoreTarget !== null) {
+      viewport.scrollTop = restoreTarget;
+    }
+    const onScroll = () => {
+      if (restoring) return;
+      saveScrollPosition(entryKey, path, viewport.scrollTop);
+    };
+    viewport.addEventListener('scroll', onScroll, { passive: true });
+    let rafId: number | null = null;
+    if (restoreTarget !== null) {
+      rafId = window.requestAnimationFrame(() => {
+        viewport.scrollTop = restoreTarget;
+        restoring = false;
+      });
+    }
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      viewport.removeEventListener('scroll', onScroll);
+      saveScrollPosition(entryKey, path, restoring && restoreTarget !== null ? restoreTarget : viewport.scrollTop, true);
+    };
+  }, [entryKey, path, navigationType, state]);
+
+  return <ScrollArea
+    axes="vertical"
+    className="h-full min-h-0"
+    contentClassName={workspace ? 'h-full' : 'min-h-full'}
+    noTabIndex
+    ref={viewportRef}
+  >
+    <div className={`${workspace ? SCROLLPORT_FILL_CLASS : ''} p-[22px_var(--fwt-page-inset)_var(--fwt-page-inset)] max-[680px]:p-4`}>{children}</div>
+  </ScrollArea>;
 }

@@ -15,9 +15,10 @@ The package has two parts. The first restyles Fluent's own components:
 The second is the rest of what Floway's dashboard is built from, so a host can
 reproduce that dashboard without Floway's source:
 
-- **Components:** settings cards, dialogs, resource lists, reorderable lists,
-  badges, code blocks, empty and error states, an OverlayScrollbars scroll area
-  and more.
+- **Components:** settings cards, dialogs and confirmation flyouts, resource
+  lists, reorderable lists, a calendar range picker, tag and inline comboboxes,
+  identity avatars, badges, code blocks, empty and error states, an
+  OverlayScrollbars scroll area and more.
 - **Application shell:** `AppShell`, `NavigationPane`, the page transition, the
   gradient backdrop and the navigation progress bar.
 
@@ -92,6 +93,7 @@ import { AppShell, GradientBackground, NavigationPane, WinuiRouterProvider } fro
           selectedValue={pathname}
         />}
         pageKey={pathname}
+        scrollRestoration={{ entryKey: location.key, path: pathname, navigationType: useNavigationType(), state: location.state }}
       >
         <Page />
       </AppShell>
@@ -102,12 +104,19 @@ import { AppShell, GradientBackground, NavigationPane, WinuiRouterProvider } fro
 
 - **`pageKey`** names the current page. When it changes, the WinUI page
   transition plays. Keep it stable while only the page's query string changes.
+- **`scrollRestoration`** names the history entry the page shows. With it,
+  Back returns a page to where it was scrolled, and so does an in-app link that
+  navigates with `backNavigation` (as `BackNavigationButton` does); other
+  navigations start at the top. Leave it out and every page starts at the top.
 - **`WinuiRouterProvider`** connects in-app links to your router. Pass
-  react-router's `useNavigate()` result, or any `(to) => void`. Without the
-  provider, links are plain anchors that the browser follows.
+  react-router's `useNavigate()` result, or any `(to, options) => void`;
+  `options.state` carries the page-change marks that `isPageChange` and
+  `shouldRestoreScroll` read. Without the provider, links are plain anchors
+  that the browser follows.
 - **`WinuiStringsProvider locale="zh-Hans"`** switches the components' own
   text, such as Cancel, Copy and On/Off, to Simplified Chinese. Pass `strings`
-  to override individual entries.
+  to override individual entries, and `formatLocale` to format dates and
+  numbers in a locale other than the table's own (`en-US`, `zh-CN`).
 
 ### Server rendering
 

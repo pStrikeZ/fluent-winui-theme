@@ -84,9 +84,10 @@ export * from './components/ui/use-discard-guard';
 export { WinuiStringsProvider, useFormatLocale, winuiStringsByLocale, type WinuiLocale, type WinuiStringKey, type WinuiStrings, type WinuiStringsProviderProps } from './i18n/translation';
 
 // The application shell around Floway's dashboard pages.
-export { AppShell, type AppShellLabels, type AppShellProps } from './shell/app-shell';
+export { AppShell, type AppShellLabels, type AppShellProps, type AppShellScrollRestoration } from './shell/app-shell';
 export { GradientBackground } from './shell/gradient-background';
 export { NavigationPane, type NavigationPaneGroup, type NavigationPaneItem, type NavigationPaneProps } from './shell/navigation-pane';
 export { NavigationProgress } from './shell/navigation-progress';
 export { pageFrameClassName, usePageFrames, type PageFrame } from './shell/page-frames';
 export { backNavigation, isPageChange, pageNavigation, shouldRestoreScroll, type WinuiNavigateOptions } from './lib/page-navigation';
+export type { WinuiNavigationType } from './lib/scroll-restoration';
