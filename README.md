@@ -113,6 +113,9 @@ import { AppShell, GradientBackground, NavigationPane, WinuiRouterProvider } fro
   `options.state` carries the page-change marks that `isPageChange` and
   `shouldRestoreScroll` read. Without the provider, links are plain anchors
   that the browser follows.
+- **`CalendarRange`** is drawn in a flyout: put it in a `PopoverSurface` with
+  the class `fwt-date-range-surface`, which sizes its cells and paints the
+  flyout chrome.
 - **`WinuiStringsProvider locale="zh-Hans"`** switches the components' own
   text, such as Cancel, Copy and On/Off, to Simplified Chinese. Pass `strings`
   to override individual entries, and `formatLocale` to format dates and

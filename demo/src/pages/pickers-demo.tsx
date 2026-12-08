@@ -7,9 +7,10 @@ import {
   TagCombobox,
   type TagComboboxOption,
 } from '@pstrikez/fluent-winui-theme';
+import { CalendarRegular } from '@fluentui/react-icons';
 import { useState } from 'react';
 
-const { Tag, Text } = fluentComponents;
+const { Button, Popover, PopoverSurface, PopoverTrigger, Tag, Text } = fluentComponents;
 
 const REGIONS: TagComboboxOption[] = [
   { value: 'tyo', label: 'Tokyo' },
@@ -37,8 +38,14 @@ export function PickersDemo() {
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-start gap-6">
-        <CalendarRange displayDate={isoDay(today)} onChange={setRange} value={range} />
-        <Text className="text-fui-fg2">{range.start ? `${range.start} → ${range.end ?? '…'}` : 'Pick a start and an end day.'}</Text>
+        {/* The calendar sizes itself from the flyout surface it is drawn in. */}
+        <Popover positioning="below-start" trapFocus>
+          <PopoverTrigger disableButtonEnhancement><Button icon={<CalendarRegular />}>Choose dates</Button></PopoverTrigger>
+          <PopoverSurface aria-label="Choose dates" className="fwt-date-range-surface">
+            <CalendarRange autoFocus displayDate={isoDay(today)} onChange={setRange} value={range} />
+          </PopoverSurface>
+        </Popover>
+        <Text className="text-fui-fg2 self-center">{range.start ? `${range.start} → ${range.end ?? '…'}` : 'Pick a start and an end day.'}</Text>
       </div>
       <div className="max-w-[420px]">
         <TagCombobox
