@@ -3,11 +3,13 @@ import { ChevronDown12Regular } from '@fluentui/react-icons';
 import { Children, createElement, forwardRef } from 'react';
 import type { ComponentProps, ElementType, ForwardRefExoticComponent, MouseEvent, ReactNode, Ref, RefAttributes } from 'react';
 
+import { FieldClearIcon } from './field-clear-icon';
 import { useScrollAreaHost } from './scroll-area';
 import { fluentComponents } from '../../fluent';
 import { useTranslation } from '../../i18n/translation';
 
 const {
+  Button,
   Checkbox: FluentCheckbox,
   Combobox: FluentCombobox,
   Dropdown: FluentDropdown,
@@ -15,6 +17,7 @@ const {
   Option,
   Switch: FluentSwitch,
   Textarea: FluentTextarea,
+  Tooltip,
   mergeClasses,
   useMergedRefs,
 } = fluentComponents;
@@ -24,7 +27,11 @@ const {
 // here stays enabled and keeps its own appearance, states `aria-readonly`, and
 // refuses the change at the source.
 interface ReadOnlyProp {
-  readOnly?: boolean;
+  readOnly?: boolean | undefined;
+}
+
+interface ClearActionProp {
+  clearAction?: { label: string; onClear: () => void } | undefined;
 }
 
 // The caller's own slot spreads first and the refusal lands on top of it, so a
@@ -66,8 +73,9 @@ export const LISTBOX_POSITIONING = {
 // fill reaches 97.
 // https://github.com/microsoft/microsoft-ui-xaml/blob/188f602b27cdb47572b28c380e9c087b02e1ccee/controls/dev/ComboBox/ComboBox_themeresources.xaml#L582-L586
 const EXPAND_ICON = <ChevronDown12Regular />;
+const CLEAR_ICON = <FieldClearIcon />;
 
-type ListboxRenderFunction = (
+export type ListboxRenderFunction = (
   ListboxComponent: ElementType<ListboxProps>,
   listboxProps: Omit<ListboxProps, 'as'>,
 ) => ReactNode;
@@ -122,7 +130,7 @@ function ScrollableListbox({
           https://w3c.github.io/aria/#mustContain */}
       <div className="fwt-combobox-listbox-content">
         {Children.toArray(children).length === 0
-          ? <Option disabled value="">{emptyMessage ?? t(freeform ? 'common.noSuggestions' : 'common.noOptions')}</Option>
+          ? <Option checkIcon={null} disabled value="">{emptyMessage ?? t(freeform ? 'common.noSuggestions' : 'common.noOptions')}</Option>
           : children}
       </div>
     </div>,
@@ -132,7 +140,7 @@ function ScrollableListbox({
 // MUI and Ant Design suppress the message outright on a free-text field, taking
 // an empty suggestion list for a non-failure. A row stating there is nothing to
 // suggest announces no failure either, and keeps the control from changing shape.
-const listboxRenderer = (freeform: boolean, emptyMessage: string | undefined): ListboxRenderFunction =>
+export const listboxRenderer = (freeform: boolean, emptyMessage: string | undefined): ListboxRenderFunction =>
   (ListboxComponent, listboxProps) => (
     <ScrollableListbox ListboxComponent={ListboxComponent} emptyMessage={emptyMessage} freeform={freeform} listboxProps={listboxProps} />
   );
@@ -150,13 +158,13 @@ const listboxFor = (listWidth: 'target' | 'content' | undefined, freeform: boole
 });
 
 interface ListWidthProp {
-  listWidth?: 'target' | 'content';
+  listWidth?: 'target' | 'content' | undefined;
 }
 
 // A caller that filters its own options says here what it wants the empty
 // result to read as, instead of adding a row of its own beside this one.
 interface EmptyMessageProp {
-  emptyMessage?: string;
+  emptyMessage?: string | undefined;
 }
 
 export const Input = forwardRef<HTMLInputElement, ComponentProps<typeof FluentInput>>(
@@ -175,14 +183,29 @@ export const Input = forwardRef<HTMLInputElement, ComponentProps<typeof FluentIn
 // https://github.com/microsoft/fluentui/blob/4aa1084999a8c1ac7245724ad6c76210fe80acf6/packages/react-components/react-combobox/library/src/components/Dropdown/useDropdown.tsx#L165
 // Local adaptation (UPSTREAM.md): the export types below name Fluent's public
 // prop types so the emitted declarations reference no internal package.
-export const Combobox: ForwardRefExoticComponent<Omit<ComboboxProps, 'appearance' | 'listbox'> & ListWidthProp & EmptyMessageProp & ReadOnlyProp & RefAttributes<HTMLInputElement>> = forwardRef<HTMLInputElement, Omit<ComponentProps<typeof FluentCombobox>, 'appearance' | 'listbox'> & ListWidthProp & EmptyMessageProp & ReadOnlyProp>(
-  ({ className, emptyMessage, expandIcon, listWidth, onOptionSelect, positioning, readOnly, ...props }, ref) => (
+export const Combobox: ForwardRefExoticComponent<Omit<ComboboxProps, 'appearance' | 'listbox'> & ListWidthProp & EmptyMessageProp & ReadOnlyProp & ClearActionProp & RefAttributes<HTMLInputElement>> = forwardRef<HTMLInputElement, Omit<ComponentProps<typeof FluentCombobox>, 'appearance' | 'listbox'> & ListWidthProp & EmptyMessageProp & ReadOnlyProp & ClearActionProp>(
+  ({ className, clearAction, emptyMessage, expandIcon, listWidth, onOptionSelect, positioning, readOnly, ...props }, ref) => (
     <FluentCombobox
       {...props}
       aria-readonly={readOnly === true ? true : undefined}
+      clearable={clearAction ? false : props.clearable === true}
+      clearIcon={clearAction && !readOnly ? {
+        children: (_: ElementType, { className: clearClassName, style }: ComponentProps<'span'>) => <Tooltip content={clearAction.label} relationship="label"><Button
+          appearance="subtle"
+          aria-label={clearAction.label}
+          className={clearClassName}
+          data-combobox-clear-action=""
+          disabled={props.disabled === true}
+          icon={CLEAR_ICON}
+          onClick={event => { event.stopPropagation(); clearAction.onClear(); }}
+          onMouseDown={event => event.preventDefault()}
+          size="small"
+          style={{ ...style, display: 'inline-flex', marginInlineEnd: 'var(--spacingHorizontalXS)' }}
+        /></Tooltip>,
+      } : props.clearIcon === undefined ? { children: CLEAR_ICON } : props.clearIcon}
       expandIcon={expandIcon === undefined ? EXPAND_ICON : expandIcon}
       input={{ ...slotProps(props.input), readOnly }}
-      onOptionSelect={readOnly === true ? undefined : onOptionSelect}
+      {...(readOnly === true || onOptionSelect === undefined ? {} : { onOptionSelect })}
       positioning={positioning ?? LISTBOX_POSITIONING}
       listbox={listboxFor(listWidth, props.freeform === true, emptyMessage)}
       className={mergeClasses(className, SELECT_MIN_WIDTH_CLASS)}
@@ -196,8 +219,13 @@ export const Dropdown: ForwardRefExoticComponent<Omit<DropdownProps, 'appearance
     <FluentDropdown
       {...props}
       aria-readonly={readOnly === true ? true : undefined}
+      clearButton={props.clearable === true && props.clearButton === undefined ? { children: CLEAR_ICON } : props.clearButton}
       expandIcon={expandIcon === undefined ? EXPAND_ICON : expandIcon}
-      onOptionSelect={readOnly === true ? undefined : onOptionSelect}
+      // `readOnly` has to withdraw the popup as well as the selection: leaving
+      // it open would show a list of choices that the control is about to
+      // refuse, which reads as enabled until the second click does nothing.
+      {...(readOnly === true ? { open: false } : props.open === undefined ? {} : { open: props.open })}
+      {...(readOnly === true || onOptionSelect === undefined ? {} : { onOptionSelect })}
       positioning={positioning ?? LISTBOX_POSITIONING}
       listbox={listboxFor(listWidth, false, emptyMessage)}
       className={mergeClasses(className, SELECT_MIN_WIDTH_CLASS)}
@@ -226,7 +254,7 @@ export const Checkbox: ForwardRefExoticComponent<Omit<CheckboxProps, 'shape' | '
       {...props}
       aria-readonly={readOnly === true ? true : undefined}
       input={{ ...slotProps(input), ...(readOnly === true ? { onClick: refuseToggle } : {}) }}
-      onChange={readOnly === true ? undefined : onChange}
+      {...(readOnly === true || onChange === undefined ? {} : { onChange })}
       ref={ref}
     />
   ),
@@ -238,7 +266,7 @@ export const Switch: ForwardRefExoticComponent<SwitchProps & ReadOnlyProp & RefA
       {...props}
       aria-readonly={readOnly === true ? true : undefined}
       input={{ ...slotProps(input), ...(readOnly === true ? { onClick: refuseToggle } : {}) }}
-      onChange={readOnly === true ? undefined : onChange}
+      {...(readOnly === true || onChange === undefined ? {} : { onChange })}
       ref={ref}
     />
   ),

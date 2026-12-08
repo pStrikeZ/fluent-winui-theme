@@ -13,6 +13,17 @@ const en = {
   'common.dismiss': 'Dismiss',
   'common.noOptions': 'No options',
   'common.noSuggestions': 'No suggestions',
+  'common.calendar.previousMonth': 'Previous month',
+  'common.calendar.nextMonth': 'Next month',
+  'common.calendar.previousYear': 'Previous year',
+  'common.calendar.nextYear': 'Next year',
+  'common.calendar.previousDecade': 'Previous decade',
+  'common.calendar.previousCentury': 'Previous century',
+  'common.calendar.nextDecade': 'Next decade',
+  'common.calendar.nextCentury': 'Next century',
+  'common.calendar.chooseDecade': '{0}, choose a decade',
+  'common.calendar.chooseYear': '{0}, choose a year',
+  'common.calendar.chooseMonth': '{0}, choose a month',
   'common.discard.title': 'Discard unsaved changes?',
   'common.discard.message': 'This form has changes that have not been saved.',
   'common.discard.keep': 'Keep editing',
@@ -55,6 +66,17 @@ const zhHans: WinuiStrings = {
   'common.dismiss': '关闭',
   'common.noOptions': '无可选项',
   'common.noSuggestions': '无建议',
+  'common.calendar.previousMonth': '上个月',
+  'common.calendar.nextMonth': '下个月',
+  'common.calendar.previousYear': '上一年',
+  'common.calendar.nextYear': '下一年',
+  'common.calendar.previousDecade': '上一个十年',
+  'common.calendar.previousCentury': '上一个世纪',
+  'common.calendar.nextDecade': '下一个十年',
+  'common.calendar.nextCentury': '下一个世纪',
+  'common.calendar.chooseDecade': '{0}，选择十年',
+  'common.calendar.chooseYear': '{0}，选择年份',
+  'common.calendar.chooseMonth': '{0}，选择月份',
   'common.discard.title': '放弃未保存的更改？',
   'common.discard.message': '该表单仍有尚未保存的修改。',
   'common.discard.keep': '继续编辑',
@@ -90,23 +112,36 @@ const zhHans: WinuiStrings = {
 export const winuiStringsByLocale = { en, 'zh-Hans': zhHans } as const satisfies Record<string, WinuiStrings>;
 export type WinuiLocale = keyof typeof winuiStringsByLocale;
 
-const StringsContext = createContext<WinuiStrings>(en);
+// A locale is separate from the string table because number and date formatting
+// needs a region the table's language tag does not carry -- Floway's
+// `localeForLanguage` in its i18n/languages module.
+const formatLocales: Record<WinuiLocale, string> = { 'en': 'en-US', 'zh-Hans': 'zh-CN' };
+
+const StringsContext = createContext<{ strings: WinuiStrings; formatLocale: string }>({ strings: en, formatLocale: formatLocales.en });
 
 export interface WinuiStringsProviderProps {
   /** Built-in string table to start from. Defaults to English. */
   locale?: WinuiLocale;
   /** Per-key overrides applied on top of the locale's table. */
   strings?: Partial<WinuiStrings>;
+  /** BCP 47 locale for dates and numbers. Defaults to the string table's own (`en-US`, `zh-CN`). */
+  formatLocale?: string;
 }
 
 /** Supplies the text the components render for their own controls (Cancel, Copy, On/Off, ...). */
-export function WinuiStringsProvider({ locale = 'en', strings, children }: PropsWithChildren<WinuiStringsProviderProps>) {
-  const value = useMemo(() => ({ ...winuiStringsByLocale[locale], ...strings }), [locale, strings]);
+export function WinuiStringsProvider({ locale = 'en', strings, formatLocale, children }: PropsWithChildren<WinuiStringsProviderProps>) {
+  const value = useMemo(() => ({
+    strings: { ...winuiStringsByLocale[locale], ...strings },
+    formatLocale: formatLocale ?? formatLocales[locale],
+  }), [locale, strings, formatLocale]);
   return <StringsContext.Provider value={value}>{children}</StringsContext.Provider>;
 }
 
 export const useTranslation = (): { t: (key: WinuiStringKey) => string } => {
-  const strings = useContext(StringsContext);
+  const { strings } = useContext(StringsContext);
   const t = useCallback((key: WinuiStringKey) => strings[key], [strings]);
   return { t };
 };
+
+/** The locale the components format dates and numbers in. */
+export const useFormatLocale = (): string => useContext(StringsContext).formatLocale;

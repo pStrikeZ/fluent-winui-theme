@@ -3,8 +3,9 @@ import type { MouseEvent, ReactNode } from 'react';
 
 import { useRouteAddress } from './route-link';
 import { fluentComponents } from '../../fluent';
+import { backNavigation } from '../../lib/page-navigation';
 
-const { Button, makeStyles } = fluentComponents;
+const { Button, makeStyles, mergeClasses } = fluentComponents;
 
 // NavigationBackButtonNormalStyle has SubtleButtonStyle's state table, which the
 // layer restyles `subtle` onto; `transparent` carries no fill in any state.
@@ -40,13 +41,15 @@ export function BackNavigationButton(props: { children: ReactNode } & (
 }
 
 function AddressedBackButton({ children, to }: { children: ReactNode; to: string }) {
-  const address = useRouteAddress(to);
+  const address = useRouteAddress(to, undefined, backNavigation);
   return <BackButton {...address}>{children}</BackButton>;
 }
 
-function BackButton({ children, href, onClick }: { children: ReactNode; href?: string; onClick?: (event: MouseEvent<HTMLElement>) => void }) {
+function BackButton({ children, href, onClick }: { children: ReactNode; href?: string | undefined; onClick?: ((event: MouseEvent<HTMLElement>) => void) | undefined }) {
   const styles = useStyles();
-  const shared = { appearance: 'subtle', className: styles.root, icon: <ArrowLeftRegular />, onClick } as const;
+  // A narrow row shrinks its neighbours rather than this: a label folded onto a
+  // second line beside a tab strip reads as two buttons.
+  const shared = { appearance: 'subtle', className: mergeClasses(styles.root, 'shrink-0 whitespace-nowrap'), icon: <ArrowLeftRegular />, onClick } as const;
   return href === undefined
     ? <Button {...shared}>{children}</Button>
     : <Button {...shared} as="a" href={href}>{children}</Button>;

@@ -1,14 +1,16 @@
 import postcss, { type AtRule, type Container, type Rule } from 'postcss';
 
 // The source stylesheets keep Floway's convention, so a sync from upstream
-// carries no edits here: every dark-scheme value lives in a top-level
-// `@media (prefers-color-scheme: dark)` block. A host that lets its user pick a
+// carries no edits here: every dark-scheme value lives in a
+// `@media (prefers-color-scheme: dark)` block, at the top level or inside other
+// conditional group rules (`@media`, `@supports`). A host that lets its user pick a
 // scheme needs those values reachable without the query, and on demand
 // unreachable with it, so each block is rewritten into two:
 //
 //   - the original query, its selectors scoped to a document that has not
 //     forced the light scheme; and
-//   - an unconditional copy scoped to a document that has forced the dark one.
+//   - an unconditional copy scoped to a document that has forced the dark one,
+//     placed beside the block so any enclosing condition still applies.
 //
 // A document with no `data-fwt-theme` attribute therefore renders exactly as
 // Floway does.
@@ -49,8 +51,12 @@ export const splitDarkScheme = (css: string): string => {
       }
       return;
     }
-    if (media.parent?.type !== 'root') {
-      throw new Error('color-scheme: a nested dark-scheme block is not supported');
+    // Inside a style rule (CSS nesting) the selectors below are relative to it,
+    // and prefixing them with a scope would no longer mean the same element.
+    for (let parent = media.parent; parent && parent.type !== 'root'; parent = parent.parent) {
+      if (parent.type !== 'atrule' || !/^(media|supports)$/i.test((parent as AtRule).name)) {
+        throw new Error('color-scheme: a dark-scheme block is supported only at the top level or inside @media/@supports');
+      }
     }
     blocks += 1;
     const forced = media.clone();

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { WinuiRouterProvider } from '../../src/components/ui/route-link';
 import { NavigationPane } from '../../src/shell/navigation-pane';
+import { pageNavigation } from '../../src/lib/page-navigation';
 import { renderInApp } from '../render';
 
 const groups = [
@@ -23,7 +24,7 @@ describe('NavigationPane', () => {
     const users = screen.getByRole('link', { name: 'Users' });
     expect(users.getAttribute('href')).toBe('/users');
     fireEvent.click(users, { button: 0 });
-    expect(navigate).toHaveBeenCalledWith('/users');
+    expect(navigate).toHaveBeenCalledWith('/users', pageNavigation);
     expect(onNavigate).toHaveBeenCalledOnce();
   });
 

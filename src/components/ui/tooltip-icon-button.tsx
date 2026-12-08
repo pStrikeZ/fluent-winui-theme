@@ -12,14 +12,14 @@ const { Button, Tooltip, mergeClasses } = fluentComponents;
 // trigger may pass go through to the button -- the same reasoning as Chip's.
 // React 19 passes `ref` as an ordinary prop, so it rides along with the rest.
 type IconButtonTriggerProps = Omit<HTMLAttributes<HTMLElement>, 'children' | 'className' | 'color' | 'onClick'> & {
-  ref?: Ref<HTMLButtonElement & HTMLAnchorElement>;
+  ref?: Ref<HTMLButtonElement & HTMLAnchorElement> | undefined;
 };
 
 interface IconButtonProps extends IconButtonTriggerProps {
-  className?: string;
-  danger?: boolean;
-  disabled?: boolean;
-  disabledFocusable?: boolean;
+  className?: string | undefined;
+  danger?: boolean | undefined;
+  disabled?: boolean | undefined;
+  disabledFocusable?: boolean | undefined;
   icon: ReactElement;
   label: string;
 }
@@ -53,8 +53,8 @@ function AddressedIconButton({ to, ...props }: IconButtonProps & { to: string })
 }
 
 function IconButton({ className, danger = false, disabled = false, disabledFocusable = false, href, icon, label, onClick, ...trigger }: IconButtonProps & {
-  href?: string;
-  onClick?: (event: MouseEvent<HTMLElement>) => void;
+  href?: string | undefined;
+  onClick?: ((event: MouseEvent<HTMLElement>) => void) | undefined;
 }) {
   const dangerClasses = useDangerActionClasses();
   const shared = {

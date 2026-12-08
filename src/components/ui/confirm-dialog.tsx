@@ -54,18 +54,18 @@ export function ConfirmDialog({
   open,
   title,
 }: {
-  actionIntent?: 'danger' | 'primary';
+  actionIntent?: 'danger' | 'primary' | undefined;
   actionLabel: string;
-  busy?: boolean;
-  cancelLabel?: string;
-  error?: string | null;
+  busy?: boolean | undefined;
+  cancelLabel?: string | undefined;
+  error?: string | null | undefined;
   /** Omitted when the title already asks the whole question, as WinUI's ContentDialog allows. */
-  message?: string;
-  onCancel?: () => void;
+  message?: string | undefined;
+  onCancel?: (() => void) | undefined;
   onConfirm: () => void;
-  onDismissError?: () => void;
+  onDismissError?: (() => void) | undefined;
   /** See DialogShell: the deed a confirmation does to its own tree goes here. */
-  onExited?: () => void;
+  onExited?: (() => void) | undefined;
   onOpenChange: (open: boolean) => void;
   open: boolean;
   title: string;

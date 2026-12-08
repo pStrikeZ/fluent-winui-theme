@@ -11,6 +11,7 @@ const { Spinner, Toast, Toaster, ToastTitle, useToastController } = fluentCompon
 // antd's `message.success/error/...` plays), drawn by the same toaster, so a toast looks the same either way.
 
 const TOAST_DISMISS_MS = 3000;
+const ERROR_TOAST_DISMISS_MS = 5000;
 
 interface OutcomeHandle {
   succeed: (message: string) => void;
@@ -22,6 +23,8 @@ export interface OutcomeToasts {
   /** Announces work in flight; the toast stays until the handle settles it. */
   start: (pending: string) => OutcomeHandle;
   succeed: (message: string) => void;
+  /** Reports a failure for a background write that has no inline form message bar. */
+  fail: (message: string) => void;
 }
 
 export type ToastSeverity = 'success' | 'error' | 'warning' | 'info';
@@ -67,6 +70,11 @@ function ToasterHost({ children }: PropsWithChildren) {
     dispatchToast(toastFor(toastId, message, false), { intent: 'success', toastId, timeout: TOAST_DISMISS_MS });
   }, [dispatchToast, nextToastId, toastFor]);
 
+  const fail = useCallback((message: string) => {
+    const toastId = nextToastId();
+    dispatchToast(toastFor(toastId, message, false), { intent: 'error', toastId, timeout: ERROR_TOAST_DISMISS_MS });
+  }, [dispatchToast, nextToastId, toastFor]);
+
   const start = useCallback((pending: string): OutcomeHandle => {
     const toastId = nextToastId();
     dispatchToast(toastFor(toastId, pending, true), { toastId, timeout: -1 });
@@ -81,7 +89,7 @@ function ToasterHost({ children }: PropsWithChildren) {
     };
   }, [dismissToast, dispatchToast, nextToastId, toastFor, updateToast]);
 
-  const value = useMemo<OutcomeToasts>(() => ({ start, succeed }), [start, succeed]);
+  const value = useMemo<OutcomeToasts>(() => ({ fail, start, succeed }), [fail, start, succeed]);
 
   const notify = useCallback((intent: ToastSeverity, text: string, options?: ToastOptions) => {
     const toastId = nextToastId();
@@ -99,7 +107,7 @@ function ToasterHost({ children }: PropsWithChildren) {
   return (
     <OutcomeToastContext.Provider value={value}>
       <ToastApiContext.Provider value={api}>
-        <Toaster toasterId={toasterId} position="top-end" />
+        <Toaster toasterId={toasterId} pauseOnHover position="top-end" />
         {children}
       </ToastApiContext.Provider>
     </OutcomeToastContext.Provider>

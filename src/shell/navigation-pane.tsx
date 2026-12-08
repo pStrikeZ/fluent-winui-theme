@@ -86,12 +86,12 @@ export interface NavigationPaneProps {
    * Set when the pane sits in the narrow-layout drawer: called after an in-view
    * navigation so the drawer can close, and it shows a close button.
    */
-  onNavigate?: () => void;
+  onNavigate?: (() => void) | undefined;
   /** Accessible name of the drawer's close button. */
   closeLabel?: string;
 }
 
-function PaneLink({ item, onNavigate, pending, href }: { item: NavigationPaneItem; onNavigate?: () => void; pending: boolean; href: string }) {
+function PaneLink({ item, onNavigate, pending, href }: { item: NavigationPaneItem; onNavigate?: (() => void) | undefined; pending: boolean; href: string }) {
   const styles = useStyles();
   const address = useRouteAddress(href);
   const handleClick: MouseEventHandler<HTMLAnchorElement> = event => {
@@ -111,7 +111,7 @@ function PaneLink({ item, onNavigate, pending, href }: { item: NavigationPaneIte
   >{item.label}</NavItem>;
 }
 
-function PaneItem({ item, onNavigate, pendingValue }: { item: NavigationPaneItem; onNavigate?: () => void; pendingValue?: string }) {
+function PaneItem({ item, onNavigate, pendingValue }: { item: NavigationPaneItem; onNavigate?: (() => void) | undefined; pendingValue?: string }) {
   const styles = useStyles();
   if (item.href !== undefined) {
     return <PaneLink href={item.href} item={item} onNavigate={onNavigate} pending={pendingValue === item.value} />;

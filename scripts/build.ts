@@ -35,14 +35,19 @@ const external = [...Object.keys(packageJson.dependencies ?? {}), ...Object.keys
 
 // Prism ships its language components as scripts that mutate a global `Prism`
 // rather than as modules; Floway prepends the import that supplies the binding.
-// https://github.com/Menci/Floway/blob/fee9533cc3ed5cba8028e53e53ca13d2e64d91af/apps/web/vite.config.ts#L96-L112
+// esbuild filters are RE2, which has no lookahead, so the core itself is let
+// through in the callback rather than excluded by the pattern.
+// https://github.com/Menci/Floway/blob/22573b2b69c6669c05aa2899408c41cb0cd7f109/apps/web/vite.config.ts#L100-L116
 const prismComponentsEsm: Plugin = {
   name: 'prism-components-esm',
   setup(builder) {
-    builder.onLoad({ filter: /[\\/]prismjs[\\/]components[\\/]prism-[^\\/]+\.js$/ }, args => ({
-      contents: `import Prism from "prismjs";\n${readFileSync(args.path, 'utf8')}`,
-      loader: 'js',
-    }));
+    builder.onLoad({ filter: /[\\/]prismjs[\\/]components[\\/]prism-[^\\/]+\.js$/ }, args => {
+      if (/[\\/]prism-core\.js$/.test(args.path)) return undefined;
+      return {
+        contents: `import Prism from "prismjs/components/prism-core";\n${readFileSync(args.path, 'utf8')}`,
+        loader: 'js',
+      };
+    });
   },
 };
 

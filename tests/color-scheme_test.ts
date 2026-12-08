@@ -31,6 +31,22 @@ describe('splitDarkScheme', () => {
 
   it('rejects queries it cannot rewrite faithfully', () => {
     expect(() => splitDarkScheme('@media (prefers-color-scheme: light) { a { color: red; } }')).toThrow();
-    expect(() => splitDarkScheme('@supports (color: red) { @media (prefers-color-scheme: dark) { a { color: red; } } }')).toThrow();
+    expect(() => splitDarkScheme('.x { @media (prefers-color-scheme: dark) { a { color: red; } } }')).toThrow();
+  });
+
+  it('rewrites a block nested in a condition and keeps the forced copy under it', () => {
+    const out = splitDarkScheme(`
+@media (hover: hover) {
+  @media (prefers-color-scheme: dark) { .thumb { --c: #fff; } }
+  .thumb:hover { color: var(--c); }
+}
+`);
+    expect(normalize(out)).toBe(normalize(`
+@media (hover: hover) {
+  @media (prefers-color-scheme: dark) { :root:not([data-fwt-theme='light']) .thumb { --c: #fff; } }
+  :root[data-fwt-theme='dark'] .thumb { --c: #fff; }
+  .thumb:hover { color: var(--c); }
+}
+`));
   });
 });

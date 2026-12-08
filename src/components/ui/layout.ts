@@ -33,6 +33,13 @@ export const TWO_COLUMN_FORM_CLASS = 'grid grid-cols-2 max-[680px]:grid-cols-1';
 // comes with the token and a shell needs no breakpoint of its own.
 export const PANE_GAP_CLASS = 'gap-[var(--fwt-page-inset)]';
 
+// A band pinned over scrolling content inside a card, or a card pinned over the
+// page, paints what a card at rest already shows: the card's translucent fill
+// over the solid base the page stands on. The card fill alone would let the
+// rows scrolling beneath read through. `!` because the filled card's fill is
+// set from a doubled class in ../../winui/controls/card.css.ts.
+export const PINNED_CARD_FILL_CLASS = '![background:linear-gradient(var(--winui-card-background-fill-default),var(--winui-card-background-fill-default)),var(--winui-solid-background-fill-base)]';
+
 // A box that fills its scrollport and carries the inset of what it holds.
 // `height: 100%` alone is enough only while the content fits: anything with a
 // floor of its own -- a pane that stops shrinking, a control that cannot get
@@ -55,3 +62,16 @@ export const CONTROL_ROW_CLASS = '!min-h-[34px]';
 // TIGHT_STACK_CLASS states rather than at a field-to-field distance, and a
 // second column keeps the 8px of the form grid the list sits in.
 export const CHECKBOX_LIST_CLASS = 'gap-x-2 gap-y-1';
+
+// WinUI Gallery's settings page, transcribed: a 4px card spacing and a
+// BodyStrong section heading whose 30px above / 6px below is what separates one
+// group of cards from the next.
+// https://github.com/microsoft/WinUI-Gallery/blob/f4dc3eb367f4bcecac1793829d9a221e924e5bfb/WinUIGallery/Pages/SettingsPage.xaml#L9-L21
+// https://github.com/microsoft/WinUI-Gallery/blob/f4dc3eb367f4bcecac1793829d9a221e924e5bfb/WinUIGallery/Pages/SettingsPage.xaml#L36-L41
+//
+// The measure is the dashboard's, not the gallery's 1064: every single-column
+// form page here uses 960, and these rows hold nothing wider than a dropdown.
+export const SETTINGS_PAGE_CLASS = 'grid gap-1 min-w-0';
+// A section heading inside SETTINGS_PAGE_CLASS; the margins are its own so the
+// grid gap above it stays the card-to-card step.
+export const SETTINGS_SECTION_HEADER_CLASS = 'mt-[30px] mb-[6px] px-px first:mt-0';

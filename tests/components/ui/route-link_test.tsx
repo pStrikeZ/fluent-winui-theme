@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { RouteLink, WinuiRouterProvider } from '../../../src/components/ui/route-link';
 import { renderInApp } from '../../render';
+import { pageNavigation } from '../../../src/lib/page-navigation';
 
 describe('RouteLink', () => {
   it('is a plain link the browser follows when the host supplies no router', () => {
@@ -26,6 +27,6 @@ describe('RouteLink', () => {
     fireEvent.click(link, { button: 0, ctrlKey: true });
     expect(navigate).not.toHaveBeenCalled();
     fireEvent.click(link, { button: 0 });
-    expect(navigate).toHaveBeenCalledWith('/settings');
+    expect(navigate).toHaveBeenCalledWith('/settings', pageNavigation);
   });
 });

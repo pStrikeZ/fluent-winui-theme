@@ -35,7 +35,7 @@ export interface AppShellProps {
    * twice: docked, and in the narrow-layout drawer, where `onNavigate` is set so
    * the pane can close the drawer and show its close button.
    */
-  navigation: (props: { onNavigate?: () => void }) => ReactNode;
+  navigation: (props: { onNavigate?: (() => void) | undefined }) => ReactNode;
   /** Content of the narrow-layout header bar after the menu button, e.g. the logo. */
   narrowHeader?: ReactNode;
   /** Trailing content of the narrow-layout header bar, e.g. a language picker. */
